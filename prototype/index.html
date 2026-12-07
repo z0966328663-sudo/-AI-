@@ -13,6 +13,20 @@
     h1 { margin: 8px 0; font-size: clamp(1.8rem, 6vw, 2.6rem); }
     .intro { color: #607168; line-height: 1.7; }
     .card { background: white; border: 1px solid #e1e9e1; border-radius: 20px; padding: 24px; margin-top: 22px; box-shadow: 0 8px 24px #244b3510; }
+    .tag { display: inline-block; padding: 6px 11px; background: #eaf4ec; color: #34745b; border-radius: 999px; font-size: .88rem; font-weight: 700; }
+    #question { font-size: 1.35rem; line-height: 1.55; margin: 18px 0; }
+    .answers { display: grid; gap: 10px; }
+    button { font: inherit; cursor: pointer; }
+    .answer { text-align: left; border: 1px solid #d8e3da; border-radius: 13px; background: #fff; color: #24352e; padding: 14px 16px; transition: .15s ease; }
+    .answer:hover:not(:disabled), .answer:focus-visible { border-color: #34745b; background: #f1f8f2; outline: 2px solid #34745b55; }
+    .answer:disabled { cursor: default; }
+    .feedback { min-height: 48px; margin: 16px 0 0; line-height: 1.65; }
+    .feedback.good { color: #206b45; font-weight: 650; }
+    .feedback.try { color: #865315; }
+    .next { display: none; border: 0; border-radius: 12px; background: #34745b; color: white; padding: 12px 18px; font-weight: 700; margin-top: 8px; }
+    .next:hover { background: #285c47; }
+    .note { color: #6a7971; font-size: .9rem; line-height: 1.65; margin-top: 18px; }
+    @media (max-width: 480px) { .card { padding: 19px; } }
   </style>
 </head>
 <body>
@@ -21,9 +35,65 @@
     <h1>我的每日飲食學習助手</h1>
     <p class="intro">在家吃飯或買便當時，一起認識食物中的營養，練習搭配比較均衡的一餐。</p>
     <section class="card" aria-label="今日練習">
-      <h2>今日練習</h2>
-      <p>準備開始認識便當裡的食物了嗎？</p>
+      <span class="tag" id="step">第 1 題／共 5 題</span>
+      <h2>便當食物分類</h2>
+      <p id="question"></p>
+      <div class="answers" id="answers"></div>
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+      <button class="next" id="next" type="button">下一題</button>
+      <p class="note">小提示：便當裡常見的食物可以先想想，它比較像蔬菜、蛋白質，還是全穀雜糧？</p>
     </section>
   </main>
+  <script>
+    const questions = [
+      { food: '滷雞腿', choices: ['蛋白質類', '蔬菜類', '全穀雜糧類'], answer: 0, why: '雞肉屬於豆魚蛋肉類，是常見的蛋白質來源。' },
+      { food: '白飯', choices: ['蔬菜類', '全穀雜糧類', '蛋白質類'], answer: 1, why: '白飯由稻米煮成，屬於全穀雜糧類，主要提供身體活動所需的能量。' },
+      { food: '花椰菜', choices: ['蛋白質類', '蔬菜類', '全穀雜糧類'], answer: 1, why: '花椰菜是蔬菜，可以和其他不同顏色的蔬菜一起搭配。' },
+      { food: '板豆腐', choices: ['全穀雜糧類', '蔬菜類', '蛋白質類'], answer: 2, why: '黃豆製成的豆腐屬於豆魚蛋肉類，也是蛋白質來源。' },
+      { food: '地瓜', choices: ['全穀雜糧類', '蛋白質類', '蔬菜類'], answer: 0, why: '地瓜主要歸在全穀雜糧類，可以當作主食的一種選擇。' }
+    ];
+    let current = 0;
+    const questionEl = document.querySelector('#question');
+    const answersEl = document.querySelector('#answers');
+    const feedbackEl = document.querySelector('#feedback');
+    const nextBtn = document.querySelector('#next');
+    const stepEl = document.querySelector('#step');
+    function renderQuestion() {
+      const item = questions[current];
+      stepEl.textContent = `第 ${current + 1} 題／共 ${questions.length} 題`;
+      questionEl.textContent = `便當裡的「${item.food}」屬於哪一類？`;
+      feedbackEl.textContent = '';
+      feedbackEl.className = 'feedback';
+      nextBtn.style.display = 'none';
+      nextBtn.textContent = current === questions.length - 1 ? '完成練習' : '下一題';
+      answersEl.replaceChildren(...item.choices.map((choice, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'answer';
+        button.textContent = choice;
+        button.addEventListener('click', () => chooseAnswer(index));
+        return button;
+      }));
+    }
+    function chooseAnswer(index) {
+      const item = questions[current];
+      const correct = index === item.answer;
+      [...answersEl.children].forEach(button => button.disabled = true);
+      feedbackEl.textContent = `${correct ? '答對了！' : `這題答案是「${item.choices[item.answer]}」。`}${item.why}`;
+      feedbackEl.className = `feedback ${correct ? 'good' : 'try'}`;
+      nextBtn.style.display = 'inline-block';
+    }
+    nextBtn.addEventListener('click', () => {
+      if (current < questions.length - 1) {
+        current += 1;
+        renderQuestion();
+      } else {
+        current = 0;
+        renderQuestion();
+        feedbackEl.textContent = '這一輪完成了！再練一次會更熟悉不同食物的分類。';
+      }
+    });
+    renderQuestion();
+  </script>
 </body>
 </html>
