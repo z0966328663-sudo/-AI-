@@ -26,6 +26,10 @@
     .next { display: none; border: 0; border-radius: 12px; background: #34745b; color: white; padding: 12px 18px; font-weight: 700; margin-top: 8px; }
     .next:hover { background: #285c47; }
     .note { color: #6a7971; font-size: .9rem; line-height: 1.65; margin-top: 18px; }
+    .progress { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0 6px; }
+    .progress-item { background: #f1f7f1; border-radius: 14px; padding: 14px; }
+    .progress-item span { display: block; color: #607168; font-size: .9rem; }
+    .progress-item strong { display: block; color: #285c47; font-size: 1.5rem; margin-top: 3px; }
     @media (max-width: 480px) { .card { padding: 19px; } }
   </style>
 </head>
@@ -37,6 +41,10 @@
     <section class="card" aria-label="今日練習">
       <span class="tag" id="step">第 1 題／共 5 題</span>
       <h2>便當食物分類</h2>
+      <div class="progress" aria-label="本次練習進度" aria-live="polite">
+        <div class="progress-item"><span>本次已答</span><strong id="answered">0 題</strong></div>
+        <div class="progress-item"><span>答對</span><strong id="correct">0 題</strong></div>
+      </div>
       <p id="question"></p>
       <div class="answers" id="answers"></div>
       <p class="feedback" id="feedback" aria-live="polite"></p>
@@ -53,11 +61,19 @@
       { food: '地瓜', choices: ['全穀雜糧類', '蛋白質類', '蔬菜類'], answer: 0, why: '地瓜主要歸在全穀雜糧類，可以當作主食的一種選擇。' }
     ];
     let current = 0;
+    let answered = 0;
+    let correctCount = 0;
     const questionEl = document.querySelector('#question');
     const answersEl = document.querySelector('#answers');
     const feedbackEl = document.querySelector('#feedback');
     const nextBtn = document.querySelector('#next');
     const stepEl = document.querySelector('#step');
+    const answeredEl = document.querySelector('#answered');
+    const correctEl = document.querySelector('#correct');
+    function updateProgress() {
+      answeredEl.textContent = `${answered} 題`;
+      correctEl.textContent = `${correctCount} 題`;
+    }
     function renderQuestion() {
       const item = questions[current];
       stepEl.textContent = `第 ${current + 1} 題／共 ${questions.length} 題`;
@@ -78,6 +94,9 @@
     function chooseAnswer(index) {
       const item = questions[current];
       const correct = index === item.answer;
+      answered += 1;
+      if (correct) correctCount += 1;
+      updateProgress();
       [...answersEl.children].forEach(button => button.disabled = true);
       feedbackEl.textContent = `${correct ? '答對了！' : `這題答案是「${item.choices[item.answer]}」。`}${item.why}`;
       feedbackEl.className = `feedback ${correct ? 'good' : 'try'}`;
@@ -93,6 +112,7 @@
         feedbackEl.textContent = '這一輪完成了！再練一次會更熟悉不同食物的分類。';
       }
     });
+    updateProgress();
     renderQuestion();
   </script>
 </body>
