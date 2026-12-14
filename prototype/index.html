@@ -30,6 +30,10 @@
     .progress-item { background: #f1f7f1; border-radius: 14px; padding: 14px; }
     .progress-item span { display: block; color: #607168; font-size: .9rem; }
     .progress-item strong { display: block; color: #285c47; font-size: 1.5rem; margin-top: 3px; }
+    .label-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0; }
+    .label-cell { border: 1px solid #e1e9e1; border-radius: 12px; padding: 12px; background: #fbfcfa; }
+    .label-cell span { display: block; color: #607168; font-size: .9rem; }
+    .label-cell strong { display: block; margin-top: 3px; }
     @media (max-width: 480px) { .card { padding: 19px; } }
   </style>
 </head>
@@ -51,6 +55,24 @@
       <button class="next" id="next" type="button">下一題</button>
       <p class="note">小提示：便當裡常見的食物可以先想想，它比較像蔬菜、蛋白質，還是全穀雜糧？</p>
     </section>
+    <section class="card" aria-labelledby="label-title">
+      <span class="tag">新功能 · 營養標示判讀</span>
+      <h2 id="label-title">整包吃完，糖有多少？</h2>
+      <p>假設你在超商看到一包餅乾，先讀標示，再想想整包的數字。</p>
+      <div class="label-grid" aria-label="餅乾營養標示範例">
+        <div class="label-cell"><span>每一份量</span><strong>30 公克</strong></div>
+        <div class="label-cell"><span>本包裝含</span><strong>3 份</strong></div>
+        <div class="label-cell"><span>每份糖</span><strong>8 公克</strong></div>
+        <div class="label-cell"><span>整包糖量</span><strong>請選答案計算</strong></div>
+      </div>
+      <p id="label-question"><strong>如果整包吃完，總共吃進多少公克的糖？</strong></p>
+      <div class="answers" id="label-answers">
+        <button class="answer" type="button" data-correct="false">8 公克</button>
+        <button class="answer" type="button" data-correct="false">16 公克</button>
+        <button class="answer" type="button" data-correct="true">24 公克</button>
+      </div>
+      <p class="feedback" id="label-feedback" aria-live="polite"></p>
+    </section>
   </main>
   <script>
     const questions = [
@@ -70,6 +92,18 @@
     const stepEl = document.querySelector('#step');
     const answeredEl = document.querySelector('#answered');
     const correctEl = document.querySelector('#correct');
+    const labelFeedback = document.querySelector('#label-feedback');
+    const labelAnswers = document.querySelector('#label-answers');
+    labelAnswers.querySelectorAll('button').forEach(button => {
+      button.addEventListener('click', () => {
+        const correct = button.dataset.correct === 'true';
+        labelAnswers.querySelectorAll('button').forEach(option => option.disabled = true);
+        labelFeedback.textContent = correct
+          ? '答對了！每份 8 公克 × 3 份 = 整包 24 公克。營養標示通常列的是「每份」，記得先看包裝含幾份。'
+          : '再看一次包裝份數：每份糖 8 公克，整包有 3 份，所以是 8 × 3 = 24 公克。';
+        labelFeedback.className = `feedback ${correct ? 'good' : 'try'}`;
+      });
+    });
     function updateProgress() {
       answeredEl.textContent = `${answered} 題`;
       correctEl.textContent = `${correctCount} 題`;
