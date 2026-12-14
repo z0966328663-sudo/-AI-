@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我的每日飲食學習助手</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, "Noto Sans TC", sans-serif; color: #24352e; background: #f4f7f2; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px; }
+    main { max-width: 760px; margin: auto; }
+    .top { color: #34745b; font-weight: 700; letter-spacing: .08em; font-size: .82rem; }
+    h1 { margin: 8px 0; font-size: clamp(1.8rem, 6vw, 2.6rem); }
+    .intro { color: #607168; line-height: 1.7; }
+    .card { background: white; border: 1px solid #e1e9e1; border-radius: 20px; padding: 24px; margin-top: 22px; box-shadow: 0 8px 24px #244b3510; }
+    .tag { display: inline-block; padding: 6px 11px; background: #eaf4ec; color: #34745b; border-radius: 999px; font-size: .88rem; font-weight: 700; }
+    #question { font-size: 1.35rem; line-height: 1.55; margin: 18px 0; }
+    .answers { display: grid; gap: 10px; }
+    button { font: inherit; cursor: pointer; }
+    .answer { text-align: left; border: 1px solid #d8e3da; border-radius: 13px; background: #fff; color: #24352e; padding: 14px 16px; transition: .15s ease; }
+    .answer:hover:not(:disabled), .answer:focus-visible { border-color: #34745b; background: #f1f8f2; outline: 2px solid #34745b55; }
+    .answer:disabled { cursor: default; }
+    .feedback { min-height: 48px; margin: 16px 0 0; line-height: 1.65; }
+    .feedback.good { color: #206b45; font-weight: 650; }
+    .feedback.try { color: #865315; }
+    .next { display: none; border: 0; border-radius: 12px; background: #34745b; color: white; padding: 12px 18px; font-weight: 700; margin-top: 8px; }
+    .next:hover { background: #285c47; }
+    .note { color: #6a7971; font-size: .9rem; line-height: 1.65; margin-top: 18px; }
+    .progress { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0 6px; }
+    .progress-item { background: #f1f7f1; border-radius: 14px; padding: 14px; }
+    .progress-item span { display: block; color: #607168; font-size: .9rem; }
+    .progress-item strong { display: block; color: #285c47; font-size: 1.5rem; margin-top: 3px; }
+    .label-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0; }
+    .label-cell { border: 1px solid #e1e9e1; border-radius: 12px; padding: 12px; background: #fbfcfa; }
+    .label-cell span { display: block; color: #607168; font-size: .9rem; }
+    .label-cell strong { display: block; margin-top: 3px; }
+    .history { padding-left: 0; list-style: none; margin: 14px 0 0; }
+    .history li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e8eee8; }
+    .history li:last-child { border-bottom: 0; }
+    .history small, .muted { color: #607168; }
+    .retry { border: 1px solid #34745b; color: #285c47; background: white; border-radius: 12px; padding: 10px 15px; margin-top: 10px; }
+    @media (max-width: 480px) { .card { padding: 19px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="top">10 分鐘 · 每日小練習</div>
+    <h1>我的每日飲食學習助手</h1>
+    <p class="intro">在家吃飯或買便當時，一起認識食物中的營養，練習搭配比較均衡的一餐。</p>
+    <section class="card" aria-label="今日練習">
+      <span class="tag" id="step">第 1 題／共 10 題</span>
+      <h2>便當食物分類</h2>
+      <div class="progress" aria-label="本次練習進度" aria-live="polite">
+        <div class="progress-item"><span>本次已答</span><strong id="answered">0 題</strong></div>
+        <div class="progress-item"><span>答對</span><strong id="correct">0 題</strong></div>
+      </div>
+      <p id="question"></p>
+      <div class="answers" id="answers"></div>
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+      <button class="next" id="next" type="button">下一題</button>
+      <p class="note">小提示：便當裡常見的食物可以先想想，它比較像蔬菜、豆魚蛋肉，還是全穀雜糧？</p>
+    </section>
+    <section class="card" aria-labelledby="label-title">
+      <span class="tag">新功能 · 營養標示判讀</span>
+      <h2 id="label-title">整包吃完，糖有多少？</h2>
+      <p>假設你在超商看到一包餅乾，先讀標示，再想想整包的數字。</p>
+      <div class="label-grid" aria-label="餅乾營養標示範例">
+        <div class="label-cell"><span>每一份量</span><strong>30 公克</strong></div>
+        <div class="label-cell"><span>本包裝含</span><strong>3 份</strong></div>
+        <div class="label-cell"><span>每份糖</span><strong>8 公克</strong></div>
+        <div class="label-cell"><span>整包糖量</span><strong>請選答案計算</strong></div>
+      </div>
+      <p id="label-question"><strong>如果整包吃完，總共吃進多少公克的糖？</strong></p>
+      <div class="answers" id="label-answers">
+        <button class="answer" type="button" data-correct="false">8 公克</button>
+        <button class="answer" type="button" data-correct="false">16 公克</button>
+        <button class="answer" type="button" data-correct="true">24 公克</button>
+      </div>
+      <p class="feedback" id="label-feedback" aria-live="polite"></p>
+      <button class="retry" id="label-retry" type="button">再練一次</button>
+    </section>
+    <section class="card" aria-labelledby="meal-title">
+      <span class="tag">餐點搭配</span>
+      <h2 id="meal-title">幫便當挑一份較均衡的搭配</h2>
+      <p>看看哪一份同時有蔬菜、豆魚蛋肉類和全穀雜糧類？</p>
+      <div class="answers" id="meal-answers">
+        <button class="answer" type="button" data-correct="false">白飯、地瓜、玉米</button>
+        <button class="answer" type="button" data-correct="true">糙米飯、烤魚、花椰菜</button>
+        <button class="answer" type="button" data-correct="false">雞腿、滷蛋、豆干</button>
+      </div>
+      <p class="feedback" id="meal-feedback" aria-live="polite"></p>
+      <button class="retry" id="meal-retry" type="button">再選一次</button>
+    </section>
+    <section class="card" aria-labelledby="history-title">
+      <span class="tag">練習紀錄</span>
+      <h2 id="history-title">最近 7 天</h2>
+      <p class="muted">完成 10 題食物分類後，成績會保存在這個瀏覽器。</p>
+      <ul class="history" id="history" aria-live="polite"></ul>
+    </section>
+  </main>
+  <script>
+    const questions = [
+      { food: '滷雞腿', choices: ['蛋白質類', '蔬菜類', '全穀雜糧類'], answer: 0, why: '雞肉屬於豆魚蛋肉類，是常見的蛋白質來源。' },
+      { food: '白飯', choices: ['蔬菜類', '全穀雜糧類', '蛋白質類'], answer: 1, why: '白飯由稻米煮成，屬於全穀雜糧類，主要提供身體活動所需的能量。' },
+      { food: '花椰菜', choices: ['蛋白質類', '蔬菜類', '全穀雜糧類'], answer: 1, why: '花椰菜是蔬菜，可以和其他不同顏色的蔬菜一起搭配。' },
+      { food: '板豆腐', choices: ['全穀雜糧類', '蔬菜類', '蛋白質類'], answer: 2, why: '黃豆製成的豆腐屬於豆魚蛋肉類，也是蛋白質來源。' },
+      { food: '地瓜', choices: ['全穀雜糧類', '蛋白質類', '蔬菜類'], answer: 0, why: '地瓜主要歸在全穀雜糧類，可以當作主食的一種選擇。' },
+      { food: '蒸蛋', choices: ['蔬菜類', '蛋白質類', '全穀雜糧類'], answer: 1, why: '雞蛋屬於豆魚蛋肉類，是常見的蛋白質來源。' },
+      { food: '玉米', choices: ['蛋白質類', '全穀雜糧類', '蔬菜類'], answer: 1, why: '玉米主要歸在全穀雜糧類，常作為主食的一種。' },
+      { food: '菠菜', choices: ['蔬菜類', '全穀雜糧類', '蛋白質類'], answer: 0, why: '菠菜是蔬菜，便當可以搭配不同顏色的蔬菜。' },
+      { food: '燕麥', choices: ['蛋白質類', '蔬菜類', '全穀雜糧類'], answer: 2, why: '燕麥屬於全穀雜糧類，可以作為主食選擇。' },
+      { food: '魚排', choices: ['蛋白質類', '蔬菜類', '全穀雜糧類'], answer: 0, why: '魚屬於豆魚蛋肉類，是常見的蛋白質來源。' }
+    ];
+    let current = 0;
+    let answered = 0;
+    let correctCount = 0;
+    let roundDone = false;
+    const questionEl = document.querySelector('#question');
+    const answersEl = document.querySelector('#answers');
+    const feedbackEl = document.querySelector('#feedback');
+    const nextBtn = document.querySelector('#next');
+    const stepEl = document.querySelector('#step');
+    const answeredEl = document.querySelector('#answered');
+    const correctEl = document.querySelector('#correct');
+    const labelFeedback = document.querySelector('#label-feedback');
+    const labelAnswers = document.querySelector('#label-answers');
+    const mealAnswers = document.querySelector('#meal-answers');
+    const mealFeedback = document.querySelector('#meal-feedback');
+    const historyEl = document.querySelector('#history');
+    const storageKey = 'daily-food-coach-scores-v1';
+    const today = new Date();
+    const dateKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    function readHistory() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        return Array.isArray(saved) ? saved : [];
+      }
+      catch { return []; }
+    }
+    function renderHistory() {
+      const entries = readHistory().filter(entry => {
+        const age = Math.floor((new Date(`${dateKey}T00:00:00`) - new Date(`${entry.date}T00:00:00`)) / 86400000);
+        return age >= 0 && age < 7;
+      }).sort((a, b) => b.date.localeCompare(a.date));
+      historyEl.replaceChildren();
+      if (!entries.length) {
+        const empty = document.createElement('li');
+        empty.className = 'muted';
+        empty.textContent = '還沒有完成的練習，完成一輪 10 題後會顯示在這裡。';
+        historyEl.append(empty);
+        return;
+      }
+      entries.forEach(entry => {
+        const row = document.createElement('li');
+        const day = document.createElement('span');
+        day.textContent = entry.date === dateKey ? '今天' : entry.date;
+        const score = document.createElement('strong');
+        score.textContent = `${entry.correct}／${entry.total} 題答對`;
+        row.append(day, score);
+        historyEl.append(row);
+      });
+    }
+    labelAnswers.querySelectorAll('button').forEach(button => {
+      button.addEventListener('click', () => {
+        const correct = button.dataset.correct === 'true';
+        labelAnswers.querySelectorAll('button').forEach(option => option.disabled = true);
+        labelFeedback.textContent = correct
+          ? '答對了！每份 8 公克 × 3 份 = 整包 24 公克。營養標示通常列的是「每份」，記得先看包裝含幾份。'
+          : '再看一次包裝份數：每份糖 8 公克，整包有 3 份，所以是 8 × 3 = 24 公克。';
+        labelFeedback.className = `feedback ${correct ? 'good' : 'try'}`;
+      });
+    });
+    document.querySelector('#label-retry').addEventListener('click', () => {
+      labelAnswers.querySelectorAll('button').forEach(option => option.disabled = false);
+      labelFeedback.textContent = '';
+      labelFeedback.className = 'feedback';
+    });
+    mealAnswers.querySelectorAll('button').forEach(button => {
+      button.addEventListener('click', () => {
+        const correct = button.dataset.correct === 'true';
+        mealAnswers.querySelectorAll('button').forEach(option => option.disabled = true);
+        mealFeedback.textContent = correct
+          ? '答對了！這份搭配有糙米飯（全穀雜糧）、烤魚（豆魚蛋肉）和花椰菜（蔬菜）。'
+          : '再找找看：較均衡的組合會包含蔬菜、豆魚蛋肉類和全穀雜糧類。';
+        mealFeedback.className = `feedback ${correct ? 'good' : 'try'}`;
+      });
+    });
+    document.querySelector('#meal-retry').addEventListener('click', () => {
+      mealAnswers.querySelectorAll('button').forEach(option => option.disabled = false);
+      mealFeedback.textContent = '';
+      mealFeedback.className = 'feedback';
+    });
+    function updateProgress() {
+      answeredEl.textContent = `${answered} 題`;
+      correctEl.textContent = `${correctCount} 題`;
+    }
+    function renderQuestion() {
+      const item = questions[current];
+      stepEl.textContent = `第 ${current + 1} 題／共 ${questions.length} 題`;
+      questionEl.textContent = `便當裡的「${item.food}」屬於哪一類？`;
+      feedbackEl.textContent = '';
+      feedbackEl.className = 'feedback';
+      nextBtn.style.display = 'none';
+      nextBtn.textContent = current === questions.length - 1 ? '完成練習' : '下一題';
+      answersEl.replaceChildren(...item.choices.map((choice, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'answer';
+        button.textContent = choice;
+        button.addEventListener('click', () => chooseAnswer(index));
+        return button;
+      }));
+    }
+    function chooseAnswer(index) {
+      const item = questions[current];
+      const correct = index === item.answer;
+      answered += 1;
+      if (correct) correctCount += 1;
+      updateProgress();
+      [...answersEl.children].forEach(button => button.disabled = true);
+      feedbackEl.textContent = `${correct ? '答對了！' : `這題答案是「${item.choices[item.answer]}」。`}${item.why}`;
+      feedbackEl.className = `feedback ${correct ? 'good' : 'try'}`;
+      nextBtn.style.display = 'inline-block';
+    }
+    nextBtn.addEventListener('click', () => {
+      if (roundDone) {
+        roundDone = false;
+        renderQuestion();
+        return;
+      }
+      if (current < questions.length - 1) {
+        current += 1;
+        renderQuestion();
+      } else {
+        try {
+          const history = readHistory().filter(entry => entry.date !== dateKey);
+          history.push({ date: dateKey, correct: correctCount, total: questions.length });
+          localStorage.setItem(storageKey, JSON.stringify(history));
+          feedbackEl.textContent = `這一輪完成了！你答對 ${correctCount}／${questions.length} 題，成績已記錄在本機。`;
+          feedbackEl.className = 'feedback good';
+          renderHistory();
+        } catch {
+          feedbackEl.textContent = `這一輪完成了！你答對 ${correctCount}／${questions.length} 題。這個瀏覽器目前無法儲存紀錄。`;
+          feedbackEl.className = 'feedback good';
+        }
+        current = 0;
+        answered = 0;
+        correctCount = 0;
+        updateProgress();
+        roundDone = true;
+        stepEl.textContent = '本輪已完成';
+        questionEl.textContent = '完成得很好！可以再練一輪，看看能不能更熟悉這些食物。';
+        answersEl.replaceChildren();
+        nextBtn.textContent = '再練一輪';
+        nextBtn.style.display = 'inline-block';
+      }
+    });
+    updateProgress();
+    renderQuestion();
+    renderHistory();
+  </script>
+</body>
+</html>
